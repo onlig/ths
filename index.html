@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>📇 七页单词 · 多释义 + 手机语音修复</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: linear-gradient(145deg, #f0f5fb 0%, #e6edf5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            padding: 12px;
+        }
+        .card-container {
+            width: 100%;
+            max-width: 650px;
+            background: rgba(255,255,255,0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 48px 48px 36px 36px;
+            box-shadow: 0 20px 40px rgba(0,10,30,0.2), 0 4px 12px rgba(0,0,0,0.05);
+            padding: 24px 20px 30px;
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #1e2f4d;
+            padding-left: 12px;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        h1 span {
+            background: #2b3d5f;
+            color: white;
+            font-size: 1rem;
+            padding: 6px 16px;
+            border-radius: 60px;
+            font-weight: 400;
+            background: #334e77;
+        }
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 10px 10px 18px 10px;
+            font-weight: 500;
+            color: #2a405e;
+        }
+        .badge {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+        .flashcard {
+            background: white;
+            border-radius: 40px;
+            padding: 28px 20px 30px;
+            margin: 10px 0 18px;
+            box-shadow: inset 0 1px 3px #ffffffd0, 0 18px 26px -10px rgba(27, 43, 75, 0.25);
+            border: 1px solid rgba(255,255,255,0.9);
+            cursor: pointer;
+        }
+        .word-header {
+            text-align: center;
+        }
+        .word-main {
+            font-size: 3.2rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #0b1f33;
+            word-break: break-word;
+            margin-bottom: 6px;
+            letter-spacing: -0.5px;
+        }
+        .phonetic {
+            font-size: 1.3rem;
+            font-family: 'Courier New', monospace;
+            color: #4a5f7f;
+            background: #edf3fa;
+            display: inline-block;
+            padding: 4px 20px;
+            border-radius: 60px;
+            margin-bottom: 18px;
+            letter-spacing: 0.5px;
+        }
+        .hidden-content {
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+            transition: opacity 0.2s ease, margin 0.2s;
+            pointer-events: none;
+        }
+        .hidden-content.reveal {
+            opacity: 1;
+            height: auto;
+            overflow: visible;
+            margin-top: 22px;
+            pointer-events: auto;
+        }
+        .translation {
+            font-size: 1.9rem;
+            font-weight: 550;
+            color: #1d3e6b;
+            margin-bottom: 16px;
+            padding: 10px 20px;
+            background: #dde9fc;
+            border-radius: 40px;
+            display: inline-block;
+            line-height: 1.3;
+        }
+        .example {
+            background: #f2f7ff;
+            border-radius: 32px;
+            padding: 18px 20px;
+            font-size: 1.25rem;
+            color: #1a2d48;
+            border-left: 6px solid #6688bb;
+            text-align: left;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.02);
+            line-height: 1.5;
+            margin: 10px 0 6px;
+        }
+        .example i {
+            color: #3e5f8a;
+            font-weight: 400;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin: 20px 0 12px;
+        }
+        button {
+            background: white;
+            border: none;
+            padding: 16px 24px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: 550;
+            color: #1b2e4a;
+            box-shadow: 0 6px 14px rgba(48, 70, 100, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1 1 auto;
+            min-width: 140px;
+            border: 1px solid rgba(255,255,255,0.7);
+            transition: all 0.15s;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+        button:active {
+            transform: scale(0.96);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            background: #f0f6ff;
+        }
+        .sound-btn {
+            background: #eef3fb;
+        }
+        .next-btn {
+            background: #1c3a5c;
+            color: white;
+            box-shadow: 0 12px 20px -10px #1c3a5c90;
+        }
+        .next-btn:active {
+            background: #12304f;
+        }
+        .footer-note {
+            font-size: 0.95rem;
+            color: #5b6f89;
+            text-align: center;
+            margin-top: 14px;
+        }
+    </style>
+</head>
+<body>
+<div class="card-container">
+    <h1>📚 七页单词·合并释义 <span>点击卡片显示</span></h1>
+    <div class="progress-row">
+        <div class="badge" id="remainingCounter">— / —</div>
+        <div class="badge" id="roundInfo">📋 第1轮</div>
+    </div>
+
+    <!-- 主卡片 -->
+    <div class="flashcard" id="flashcard">
+        <div class="word-header">
+            <div class="word-main" id="currentWord">loading</div>
+            <div class="phonetic" id="currentPhonetic">[ ... ]</div>
+        </div>
+        <div id="hiddenReveal" class="hidden-content">
+            <div class="translation" id="currentMeaning"></div>
+            <div class="example" id="currentExample"></div>
+        </div>
+    </div>
+
+    <!-- 按钮组 -->
+    <div class="btn-group">
+        <button class="sound-btn" id="speakBtn">🔊 手机朗读</button>
+        <button id="revealBtn">🟦 显示释义</button>
+    </div>
+    <div class="btn-group">
+        <button id="nextBtn" class="next-btn">✨ 下一张 (随机轮动)</button>
+    </div>
+    <div class="footer-note">
+        ⚡ 每轮所有单词随机出现一次，之后自动下一轮。手机语音已适配。
+    </div>
+</div>
+
+<script>
+(function() {
+    // ------------------------------------------------------------
+    // 原始单词列表 (从7张照片整理，保留所有原始条目，稍后合并)
+    // 格式: [单词, 音标, 中文释义, 例句]
+    // ------------------------------------------------------------
+    const rawWordBank = [
+        // 第一张图片 (Knowledge ~ surprise)
+        ["knowledge", "ˈnɒl.ɪdʒ", "知识", "Knowledge is the key to wisdom."],
+        ["self-education", "ˌself ˌedjʊˈkeɪʃən", "自我教育", "Self-education never ends after school."],
+        ["society", "səˈsaɪəti", "社会", "We all live in a multicultural society."],
+        ["excuse", "ɪkˈskjuːs", "借口；原谅", "There is no excuse for being rude."],
+        ["address", "əˈdres", "地址；演讲", "The president gave an address to the nation."],
+        ["given at", "ˈɡɪvən æt", "在…举行", "The lecture was given at the town hall."],
+        ["meaningful", "ˈmiːnɪŋfəl", "有意义的", "I want a meaningful relationship."],
+        ["teleconference", "ˈtelɪkɒnfərəns", "电话会议", "We held a teleconference with the Tokyo office."],
+        ["graduation", "ˌɡrædʒuˈeɪʃən", "毕业", "Graduation day was emotional."],
+        ["interview", "ˈɪntəvjuː", "面试；采访", "She nailed the job interview."],
+        ["upset", "ʌpˈset", "难过的；打乱", "Don't be upset, it's just a game."],
+        ["ambitious", "æmˈbɪʃəs", "有雄心的", "He is ambitious and hardworking."],
+        ["disease", "dɪˈziːz", "疾病", "Prevention is better than cure for any disease."],
+        ["wound", "wuːnd", "伤口", "The wound healed slowly."],
+        ["exact", "ɪɡˈzækt", "确切的", "Could you tell me the exact time?"],
+        ["describe", "dɪˈskraɪb", "描述", "Words cannot describe the beauty."],
+        ["look up", "lʊk ʌp", "查阅；抬头看", "You can look up the word online."],
+        ["call up", "kɔːl ʌp", "打电话；征召", "I’ll call you up tomorrow."],
+        ["node", "nəʊd", "节点；结点", "Each node in the network has an address."],
+        ["raised", "reɪzd", "举起；养育；提高", "She raised her hand to ask a question."],
+        ["request", "rɪˈkwest", "请求", "Your request has been received."],
+        ["jewelry", "ˈdʒuːəlri", "珠宝", "She wore beautiful jewelry."],
+        ["necklace", "ˈnekləs", "项链", "This necklace was a gift."],
+        ["diamonds", "ˈdaɪəməndz", "钻石", "Diamonds are forever."],
+        ["do a moment", "duː ə ˈməʊmənt", "做一会儿", "Let's do a moment of silence."],
+        ["increase", "ɪnˈkriːs", "增加", "The population continues to increase."],
+        ["distinct", "dɪˈstɪŋkt", "清晰的；不同的", "There is a distinct improvement."],
+        ["sense", "sens", "感觉；意识", "He has a great sense of humor."],
+        ["schedule", "ˈʃedjuːl", "日程表", "My schedule is fully booked."],
+        ["check", "tʃek", "检查", "Please check your answers."],
+        ["endure", "ɪnˈdjʊə", "忍受", "They had to endure great hardship."],
+        ["comfortable", "ˈkʌmftəbəl", "舒适的", "This sofa is very comfortable."],
+        ["long-term", "ˌlɒŋ ˈtɜːm", "长期的", "We need a long-term solution."],
+        ["a talent", "ə ˈtælənt", "天赋", "She has a talent for painting."],
+        ["unexpected", "ˌʌnɪkˈspektɪd", "意想不到的", "His visit was unexpected."],
+        ["confidence", "ˈkɒnfɪdəns", "信心", "Speak with confidence."],
+        ["inspiration", "ˌɪnspɪˈreɪʃən", "灵感", "Nature is my inspiration."],
+        ["purpose", "ˈpɜːpəs", "目的", "What is the purpose of this meeting?"],
+        ["trouble", "ˈtrʌbəl", "麻烦", "We had trouble finding the place."],
+        ["guess", "ɡes", "猜测", "Just guess the answer."],
+        ["stress", "stres", "压力", "Yoga helps reduce stress."],
+        ["cheer", "tʃɪə", "欢呼；振作", "Cheer up! It's not that bad."],
+        ["raise", "reɪz", "提高；筹集", "They raise money for charity."],
+        ["care", "keə", "关心；照顾", "Take care of yourself."],
+        ["join", "dʒɔɪn", "加入", "Would you like to join us?"],
+        ["price", "praɪs", "价格", "The price is reasonable."],
+        ["at the moment", "æt ðə ˈməʊmənt", "此刻", "He's busy at the moment."],
+        ["in a moment", "ɪn ə ˈməʊmənt", "一会儿", "I'll be back in a moment."],
+        ["surprising", "səˈpraɪzɪŋ", "令人惊讶的", "It's surprising how fast time flies."],
+        ["surprise", "səˈpraɪz", "惊奇；使惊讶", "What a lovely surprise!"],
+
+        // 第二张图片 (courage ~ hole)
+        ["courage", "ˈkʌrɪdʒ", "勇气", "It takes courage to speak the truth."],
+        ["list", "lɪst", "表格；名单", "Please make a shopping list."],
+        ["try one's best", "traɪ wʌnz best", "竭尽全力", "I'll try my best to help."],
+        ["encourage", "ɪnˈkʌrɪdʒ", "鼓励", "Parents should encourage their children."],
+        ["one by one", "wʌn baɪ wʌn", "一个一个地", "They left the room one by one."],
+        ["depend on", "dɪˈpend ɒn", "取决于", "It depends on the weather."],
+        ["several", "ˈsevərəl", "几个", "I've read several books."],
+        ["search for", "sɜːtʃ fɔː", "寻找", "They searched for the lost key."],
+        ["warn", "wɔːn", "警告", "I warn you to be careful."],
+        ["invite", "ɪnˈvaɪt", "邀请", "I'd like to invite you to dinner."],
+        ["invent", "ɪnˈvent", "发明", "Who invented the telephone?"],
+        ["confident", "ˈkɒnfɪdənt", "自信的", "She feels confident about the exam."],
+        ["wisely", "ˈwaɪzli", "明智地", "Choose wisely."],
+        ["prize", "praɪz", "奖品；表扬", "He won first prize."],
+        ["lifelong", "ˈlaɪflɒŋ", "终生的", "Teaching is my lifelong passion."],
+        ["scare", "skeə", "害怕", "Loud noises scare me."],
+        ["discover", "dɪˈskʌvə", "发现", "Scientists discovered a new planet."],
+        ["cover", "ˈkʌvə", "覆盖", "Snow covered the ground."],
+        ["explain", "ɪkˈspleɪn", "解释", "Can you explain the rule?"],
+        ["alone", "əˈləʊn", "单独", "He lives alone."],
+        ["progress", "ˈprəʊɡres", "进步", "You have made good progress."],
+        ["experience", "ɪkˈspɪriəns", "经历；经验", "Experience is the best teacher."],
+        ["used to do", "juːst tə duː", "过去常常", "I used to swim here."],
+        ["couldn't help", "ˈkʊdnt help", "情不自禁", "I couldn't help laughing."],
+        ["in front of", "ɪn frʌnt ɒv", "在…之前", "The car stopped in front of the house."],
+        ["wallet", "ˈwɒlɪt", "钱包", "I lost my wallet."],
+        ["companion", "kəmˈpænjən", "同伴", "A dog is a faithful companion."],
+        ["breast", "brest", "乳房；胸部", "The baby was at her breast."],
+        ["after all", "ˈɑːftər ɔːl", "毕竟", "He came after all."],
+        ["misfortune", "ˌmɪsˈfɔːtʃuːn", "不幸", "They had the misfortune to be late."],
+        ["moment", "ˈməʊmənt", "时刻", "Wait a moment."],
+        ["coins", "kɔɪnz", "硬币", "I have some coins in my pocket."],
+        ["mainly", "ˈmeɪnli", "主要", "The group is mainly students."],
+        ["advantage", "ədˈvɑːntɪdʒ", "优势", "Being tall is an advantage in basketball."],
+        ["condition", "kənˈdɪʃən", "条件；状况", "The car is in good condition."],
+        ["sign up", "saɪn ʌp", "报名", "I signed up for the course."],
+        ["energetic", "ˌenəˈdʒetɪk", "精力充沛", "Puppies are very energetic."],
+        ["respect", "rɪˈspekt", "尊重", "Respect your elders."],
+        ["coach", "kəʊtʃ", "教练", "He is a football coach."],
+        ["competition", "ˌkɒmpəˈtɪʃən", "比赛", "She won the competition."],
+        ["topic", "ˈtɒpɪk", "话题", "The topic of discussion was climate."],
+        ["community", "kəˈmjuːnəti", "社区", "We serve the local community."],
+        ["burnt", "bɜːnt", "烧坏的", "The toast is burnt."],
+        ["to-do", "tə ˈduː", "必须做的事", "My to-do list is long."],
+        ["valuable", "ˈvæljuəbəl", "宝贵的", "Time is valuable."],
+        ["service", "ˈsɜːvɪs", "服务；公共事业", "Thank you for your service."],
+        ["traffic", "ˈtræfɪk", "交通", "Traffic is heavy today."],
+        ["hole", "həʊl", "洞", "There's a hole in my sock."],
+
+        // 第三张图片 (burnt ~ failing) 
+        ["treasure", "ˈtreʒə", "宝藏", "They found hidden treasure."],
+        ["pick up", "pɪk ʌp", "捡起；接人", "I'll pick you up at 5."],
+        ["subway", "ˈsʌbweɪ", "地铁", "I take the subway to work."],
+        ["exhibition", "ˌeksɪˈbɪʃən", "展览", "There's an art exhibition downtown."],
+        ["introduce", "ˌɪntrəˈdjuːs", "介绍", "Let me introduce my friend."],
+        ["information", "ˌɪnfəˈmeɪʃən", "信息", "Can I get more information?"],
+        ["foreign", "ˈfɒrɪn", "外国的", "She speaks two foreign languages."],
+        ["support", "səˈpɔːt", "支持", "I support your decision."],
+        ["background", "ˈbækɡraʊnd", "背景", "He comes from a poor background."],
+        ["environment", "ɪnˈvaɪrənmənt", "环境", "Protect the environment."],
+        ["nature", "ˈneɪtʃə", "自然", "I love being close to nature."],
+        ["reply", "rɪˈplaɪ", "回答", "Please reply asap."],
+        ["matter", "ˈmætə", "事情；要紧", "What's the matter?"],
+        ["faith", "feɪθ", "信仰", "He has strong religious faith."],
+        ["promises", "ˈprɒmɪsɪz", "承诺", "Promises should be kept."],
+        ["related", "rɪˈleɪtɪd", "相关的", "The two issues are related."],
+        ["earn", "ɜːn", "赚得", "She earns a good salary."],
+        ["copy", "ˈkɒpi", "拷贝；复制", "Copy the file to USB."],
+        ["increasingly", "ɪnˈkriːsɪŋli", "越来越多地", "It's increasingly hot."],
+        ["mental", "ˈmentl", "精神的；智力的", "Mental health is important."],
+        ["seeds", "siːdz", "种子", "Plant the seeds in spring."],
+        ["insect", "ˈɪnsekt", "昆虫", "Bees are beneficial insects."],
+        ["attach", "əˈtætʃ", "附上；系上", "Attach a photo to the email."],
+        ["net", "net", "网；网络", "The fish was caught in a net."],
+        ["expressed", "ɪkˈsprest", "表达", "She expressed her gratitude."],
+        ["conclude", "kənˈkluːd", "得出结论", "What do you conclude?"],
+        ["organize", "ˈɔːɡənaɪz", "组织", "Let's organize a party."],
+        ["decision", "dɪˈsɪʒən", "决定", "It's your decision."],
+        ["ancient", "ˈeɪnʃənt", "古代的", "They studied ancient history."],
+        ["conclusion", "kənˈkluːʒən", "结论", "In conclusion, I agree."],
+        ["sight", "saɪt", "视力；景象", "The sunset is a beautiful sight."],
+        ["absent", "ˈæbsənt", "缺席", "He was absent from school."],
+        ["present", "ˈprezənt", "在场；礼物", "She was present at the meeting."],
+        ["praise", "preɪz", "赞美", "The teacher praised him."],
+        ["be proud of", "biː praʊd ɒv", "为…骄傲", "I'm proud of you."],
+        ["absent-minded", "ˌæbsənt ˈmaɪndɪd", "心不在焉", "He's absent-minded sometimes."],
+        ["plastic", "ˈplæstɪk", "塑料", "Avoid using plastic bags."],
+        ["abroad", "əˈbrɔːd", "在国外", "She lives abroad now."],
+        ["figure", "ˈfɪɡə", "数字；人物", "He has a six-figure salary."],
+        ["recyclable", "ˌriːˈsaɪkləbəl", "可回收的", "Use recyclable materials."],
+        ["series", "ˈsɪəriːz", "系列", "A series of events happened."],
+        ["breakout", "ˈbreɪkaʊt", "出圈；突围", "The show was a breakout hit."],
+        ["traditional", "trəˈdɪʃənəl", "传统的", "It's a traditional dance."],
+        ["directed", "daɪˈrektɪd", "指导的；导演的", "The film was directed by him."],
+        ["poetic", "pəʊˈetɪk", "诗意的", "Her words were poetic."],
+        ["folk", "fəʊk", "民间的", "I like folk music."],
+        ["wisdom", "ˈwɪzdəm", "智慧", "Wisdom comes with age."],
+        ["drama", "ˈdrɑːmə", "戏剧", "She studied drama in college."],
+        ["journey", "ˈdʒɜːni", "旅行", "Life is a journey."],
+        ["failing", "ˈfeɪlɪŋ", "失败；缺点", "Failing is part of learning."],
+
+        // 第四张图片 (realize ~ hate)
+        ["realize", "ˈrɪəlaɪz", "认识到", "I realize my mistake."],
+        ["direction", "daɪˈrekʃən", "方向", "Which direction is north?"],
+        ["influence", "ˈɪnfluəns", "影响", "Parents have great influence."],
+        ["natural", "ˈnætʃərəl", "自然的", "It's natural to feel nervous."],
+        ["describe", "dɪˈskraɪb", "描述", "Can you describe the man?"], 
+        ["wonderland", "ˈwʌndəlænd", "仙境", "Alice in Wonderland."],
+        ["breath", "breθ", "呼吸", "Take a deep breath."],
+        ["lifestyle", "ˈlaɪfstaɪl", "生活方式", "Healthy lifestyle is important."],
+        ["view", "vjuː", "风景；观点", "The view is amazing."],
+        ["viewer", "ˈvjuːə", "电视观众", "The show attracted millions of viewers."],
+        ["connect", "kəˈnekt", "连接", "Connect the dots."],
+        ["level", "ˈlevəl", "水平", "The water level rose."],
+        ["communicate", "kəˈmjuːnɪkeɪt", "交流", "We communicate by email."],
+        ["sincerely", "sɪnˈsɪəli", "真诚地", "I sincerely hope so."],
+        ["human nature", "ˈhjuːmən ˈneɪtʃə", "人性", "It's human nature to be curious."],
+        ["poem", "ˈpəʊɪm", "诗", "She wrote a poem."],
+        ["strange", "streɪndʒ", "奇怪的", "That's strange."],
+        ["step", "step", "台阶；步骤", "Watch your step."],
+        ["break", "breɪk", "打破；休息", "Don't break the rules."],
+        ["back", "bæk", "背；后面", "He carries a bag on his back."],
+        ["performance", "pəˈfɔːməns", "表演", "The performance was great."],
+        ["greet", "ɡriːt", "问候", "He greeted me warmly."],
+        ["dap", "dæp", "拍手（击掌）", "They gave dap after the game."],
+        ["proudly", "ˈpraʊdli", "自豪地", "She proudly showed her medal."],
+        ["goal", "ɡəʊl", "目标", "My goal is to learn English."],
+        ["lead", "liːd", "领导；导致", "This path leads to the river."],
+        ["set", "set", "设置；一套", "Set the table, please."],
+        ["situation", "ˌsɪtʃuˈeɪʃən", "情况", "It's a difficult situation."],
+        ["based", "beɪst", "基于", "The movie is based on facts."],
+        ["reality", "riˈæləti", "现实", "Face reality."],
+        ["manage", "ˈmænɪdʒ", "管理；设法", "I can manage it alone."],
+        ["achieve", "əˈtʃiːv", "实现", "You can achieve anything."],
+        ["results", "rɪˈzʌlts", "结果", "The results are good."],
+        ["possible", "ˈpɒsəbəl", "可能的", "Is it possible?"],
+        ["coat", "kəʊt", "外套；涂层", "Put on your coat."],
+        ["number of", "ˈnʌmbər əv", "许多", "A number of people came."],
+        ["sandstorm", "ˈsændstɔːm", "沙尘暴", "A sandstorm hit the city."],
+        ["graduating", "ˈɡrædʒueɪtɪŋ", "毕业", "He's graduating this year."],
+        ["draw", "drɔː", "画；吸引", "Can you draw a cat?"],
+        ["attention", "əˈtenʃən", "注意", "Pay attention, please."],
+        ["climate", "ˈklaɪmət", "气候", "The climate is changing."],
+        ["share", "ʃeə", "分享", "Share your ideas."],
+        ["naturally", "ˈnætʃərəli", "天生地", "She's naturally talented."],
+        ["spread", "spred", "传播", "The news spread fast."],
+        ["set square", "set skweə", "方格；三角板", "Use a set square for drawing."],
+        ["bow", "baʊ", "鞠躬；弓", "They bow to the audience."],
+        ["professional", "prəˈfeʃənəl", "专业的", "He's a professional musician."],
+        ["hate", "heɪt", "恨", "I hate rainy days."],
+
+        // 第五张图片 (audience ~ case)
+        ["audience", "ˈɔːdiəns", "观众", "The audience clapped."],
+        ["tactical", "ˈtæktɪkəl", "战术的", "They made a tactical move."],
+        ["shame", "ʃeɪm", "羞耻", "What a shame!"],
+        ["reject", "rɪˈdʒekt", "拒绝", "They rejected my offer."],
+        ["single", "ˈsɪŋɡəl", "单个的", "A single ticket, please."],
+        ["record", "ˈrekɔːd", "记录；唱片", "Keep a record."],
+        ["tiny", "ˈtaɪni", "极小的", "A tiny insect."],
+        ["afford", "əˈfɔːd", "负担得起", "I can't afford it."],
+        ["force", "fɔːs", "强迫", "Don't force me."],
+        ["pay attention to", "peɪ əˈtenʃən tuː", "注意", "Pay attention to details."],
+        ["hide", "haɪd", "隐藏", "Hide and seek."],
+        ["desire", "dɪˈzaɪə", "欲望", "He had a strong desire to win."],
+        ["project", "ˈprɒdʒekt", "项目", "Our project is due Friday."],
+        ["gas", "ɡæs", "气体；汽油", "We need gas for the car."],
+        ["bubbles", "ˈbʌbəlz", "气泡", "Children love bubbles."],
+        ["rise", "raɪz", "升起", "The sun rises in the east."],
+        ["surface", "ˈsɜːfɪs", "表面", "The surface is smooth."],
+        ["reach", "riːtʃ", "到达", "We reached the top."],
+        ["pepper", "ˈpepə", "胡椒", "Salt and pepper."],
+        ["take a break", "teɪk ə breɪk", "休息一下", "Let's take a break."],
+        ["paper", "ˈpeɪpə", "纸", "Write it on paper."],
+        ["place", "pleɪs", "放置；地方", "Place it here."],
+        ["dish soap", "dɪʃ səʊp", "洗洁精", "We need dish soap."],
+        ["edge", "edʒ", "边缘", "Don't go near the edge."],
+        ["immediately", "ɪˈmiːdiətli", "立即", "Come here immediately."],
+        ["material", "məˈtɪəriəl", "材料", "What material is this?"],
+        ["salt", "sɒlt", "盐", "Add a pinch of salt."],
+        ["honest", "ˈɒnɪst", "诚实的", "Be honest with me."],
+        ["tempo", "ˈtempəʊ", "节奏", "The tempo is fast."],
+        ["host", "həʊst", "主人；主持人", "He was the host of the show."],
+        ["almond", "ˈɑːmənd", "杏仁", "She likes almond milk."],
+        ["shake", "ʃeɪk", "摇晃", "Shake well before use."],
+        ["soil", "sɔɪl", "土壤", "The soil is rich."],
+        ["old-hearted", "əʊld ˈhɑːtɪd", "老实的", "He's an old-hearted man."],
+        ["heart", "hɑːt", "心脏", "My heart beats fast."],
+        ["stole", "stəʊl", "偷窃(过去式)", "He stole my wallet."],
+        ["completely", "kəmˈpliːtli", "完全地", "I completely agree."],
+        ["feel", "fiːl", "感到", "I feel happy."],
+        ["hold", "həʊld", "抓住", "Hold my hand."],
+        ["search", "sɜːtʃ", "搜索", "Search for answers."],
+        ["differ", "ˈdɪfə", "不同", "Tastes differ."],
+        ["character", "ˈkærəktə", "字符；性格", "He has a strong character."],
+        ["held", "held", "持有(过去式)", "She held the trophy."],
+        ["object", "ˈɒbdʒɪkt", "物体；目标", "Identify the object."],
+        ["formed", "fɔːmd", "形成", "Clouds formed in the sky."],
+        ["case", "keɪs", "情况；箱子", "In that case, let's go."],
+
+        // 第六张图片 (single ~ decision maker)
+        ["hunting", "ˈhʌntɪŋ", "狩猎", "Hunting is forbidden here."],
+        ["notice", "ˈnəʊtɪs", "注意；通知", "Please read the notice."],
+        ["physical", "ˈfɪzɪkəl", "身体的；物理的", "Physical exercise is good."],
+        ["standard", "ˈstændəd", "标准", "High standard of living."],
+        ["nowadays", "ˈnaʊədeɪz", "现在", "Nowadays everyone has a phone."],
+        ["tourism", "ˈtʊərɪzəm", "旅游业", "Tourism brings money."],
+        ["express", "ɪkˈspres", "表达", "Express yourself clearly."],
+        ["include", "ɪnˈkluːd", "包括", "Price includes tax."],
+        ["index of direction", "ˈɪndeks əv daɪˈrekʃən", "方向索引", "Check the index of direction."],
+        ["apposite", "ˈæpəzɪt", "恰当的", "An apposite remark."],
+        ["disadvantage", "ˌdɪsədˈvɑːntɪdʒ", "劣势", "Every coin has two sides."],
+        ["pronunciation", "prəˌnʌnsiˈeɪʃən", "发音", "Your pronunciation is good."],
+        ["midspeed", "ˈmɪdspiːd", "中速", "Drive at midspeed."],
+        ["introduced", "ˌɪntrəˈdjuːst", "引进", "Tea was introduced to Europe."],
+        ["comparative", "kəmˈpærətɪv", "比较的", "Comparative literature."],
+        ["existed", "ɪɡˈzɪstɪd", "存在", "Dinosaurs existed long ago."],
+        ["remain", "rɪˈmeɪn", "保持", "Please remain seated."],
+        ["foot", "fʊt", "脚", "My foot hurts."],
+        ["pains", "peɪnz", "疼痛", "He has back pains."],
+        ["decades", "ˈdekeɪdz", "数十年", "Decades passed."],
+        ["convenient", "kənˈviːniənt", "方便的", "Is it convenient for you?"],
+        ["patient", "ˈpeɪʃənt", "病人；耐心的", "The patient is resting."],
+        ["extremely", "ɪkˈstriːmli", "极其", "It's extremely hot."],
+        ["medical record", "ˈmedɪkəl ˈrekɔːd", "病历", "Keep your medical record safe."],
+        ["clinical", "ˈklɪnɪkəl", "临床的", "Clinical trials."],
+        ["expert", "ˈekspɜːt", "专家", "He's an expert in AI."],
+        ["solution", "səˈluːʃən", "解决方案", "We found a solution."],
+        ["right away", "raɪt əˈweɪ", "马上", "Do it right away."],
+        ["revolution", "ˌrevəˈluːʃən", "革命", "Industrial revolution."],
+        ["effect", "ɪˈfekt", "效果", "Cause and effect."],
+        ["trial", "ˈtraɪəl", "试验", "Clinical trial."],
+        ["watch over", "wɒtʃ ˈəʊvə", "监护", "Watch over the child."],
+        ["compare with", "kəmˈpeə wɪð", "与…比较", "Compare with others."],
+        ["on the other hand", "ɒn ði ˈʌðə hænd", "另一方面", "It's cheap, on the other hand, it's fragile."],
+        ["knowledge boy", "ˈnɒlɪdʒ bɔɪ", "知识青年", "He is a real knowledge boy."],
+        ["decision maker", "dɪˈsɪʒən ˈmeɪkə", "决策者", "She is the decision maker."],
+
+        // 第七张图片 (etc ~ the first to)
+        ["etc", "et ˈsetərə", "等等", "We need pens, paper, etc."],
+        ["household", "ˈhaʊshəʊld", "家庭", "Household chores."],
+        ["create", "kriˈeɪt", "创造", "Let's create something new."],
+        ["amount", "əˈmaʊnt", "数量", "A large amount of money."],
+        ["generally", "ˈdʒenərəli", "通常地", "Generally, it's safe."],
+        ["recycled", "ˌriːˈsaɪkəld", "可回收物", "Recycled paper."],
+        ["main attention to", "meɪn əˈtenʃən tuː", "主要关注", "Pay main attention to safety."],
+        ["be known for", "biː nəʊn fɔː", "因…而闻名", "He is known for his kindness."],
+        ["be known as", "biː nəʊn æz", "作为…出名", "She is known as a singer."],
+        ["the first to do sth", "ðə fɜːst tə duː ˈsʌmθɪŋ", "第一个做某事的人", "She was the first to arrive."]
+    ];
+
+    // ------------------------------------------------------------
+    // 合并相同单词的不同释义 (保留音标、合并释义、保留第一个例句)
+    // ------------------------------------------------------------
+    const mergedMap = new Map(); // key: 单词小写, value: [word, phonetic, meaning, example]
+
+    rawWordBank.forEach(item => {
+        const [word, phonetic, meaning, example] = item;
+        const key = word.toLowerCase().trim();
+        if (mergedMap.has(key)) {
+            const existing = mergedMap.get(key);
+            // 合并释义 (用 "；" 连接，去重简单处理)
+            const existingMeaning = existing[2];
+            // 避免重复添加完全相同的释义
+            if (!existingMeaning.split('；').includes(meaning)) {
+                existing[2] = existingMeaning + '；' + meaning;
+            }
+            // 例句保留第一个，不合并（可保留原例句）
+            // 音标保留第一个，也不变
+            mergedMap.set(key, existing);
+        } else {
+            mergedMap.set(key, [word, phonetic, meaning, example]);
+        }
+    });
+
+    // 提取合并后的主列表
+    const masterList = Array.from(mergedMap.values());
+
+    // 状态变量
+    let remainingIndices = [];           // 当前轮待抽取的索引（打乱后）
+    let currentIndex = null;
+    let round = 1;
+    let currentWordData = null;
+
+    // DOM 元素
+    const wordEl = document.getElementById('currentWord');
+    const phoneticEl = document.getElementById('currentPhonetic');
+    const meaningEl = document.getElementById('currentMeaning');
+    const exampleEl = document.getElementById('currentExample');
+    const hiddenDiv = document.getElementById('hiddenReveal');
+    const remainingSpan = document.getElementById('remainingCounter');
+    const roundSpan = document.getElementById('roundInfo');
+    const speakBtn = document.getElementById('speakBtn');
+    const revealBtn = document.getElementById('revealBtn');
+    const nextBtn = document.getElementById('nextBtn');
+
+    // 初始化：填充剩余队列
+    function initRound() {
+        const indices = Array.from({ length: masterList.length }, (_, i) => i);
+        // 随机打乱
+        for (let i = indices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        remainingIndices = indices;
+        round++;
+        roundSpan.innerText = `📋 第${round}轮`;
+        updateRemaining();
+    }
+
+    function updateRemaining() {
+        remainingSpan.innerText = `${remainingIndices.length} / ${masterList.length}`;
+    }
+
+    // 显示指定索引的单词，并且隐藏释义部分
+    function showWordByIndex(index) {
+        if (index === undefined || index === null || index < 0 || index >= masterList.length) return;
+        const data = masterList[index];
+        currentWordData = data;
+        wordEl.innerText = data[0];
+        phoneticEl.innerText = data[1];
+        meaningEl.innerText = data[2];
+        exampleEl.innerText = `“ ${data[3]} ”`;
+        hiddenDiv.classList.remove('reveal');
+    }
+
+    // 取出下一个单词
+    function nextWord() {
+        if (remainingIndices.length === 0) {
+            initRound();
+        }
+        const idx = remainingIndices.shift();
+        currentIndex = idx;
+        showWordByIndex(idx);
+        updateRemaining();
+    }
+
+    // **** 手机语音朗读（修复版）：不依赖特定语音，让浏览器自动选择 ****
+    function speakCurrent() {
+        if (!currentWordData) return;
+        try {
+            const utterance = new SpeechSynthesisUtterance(currentWordData[0]);
+            utterance.lang = 'en-US';      // 英语（美国）
+            utterance.rate = 0.9;           // 语速稍慢，清晰
+            utterance.pitch = 1.0;
+            // 不指定voice，移动浏览器会自动选择默认英语语音
+            speechSynthesis.cancel();        // 取消之前可能未完成的发音
+            speechSynthesis.speak(utterance);
+        } catch (e) {
+            console.warn("语音朗读失败", e);
+        }
+    }
+
+    // 显示释义
+    function revealMeaning() {
+        hiddenDiv.classList.add('reveal');
+    }
+
+    // 首次运行
+    if (masterList.length > 0) {
+        // 初始化第一轮
+        const indices = Array.from({ length: masterList.length }, (_, i) => i);
+        for (let i = indices.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+        remainingIndices = indices;
+        round = 1;
+        roundSpan.innerText = `📋 第1轮`;
+        nextWord();   // 取出第一个
+    } else {
+        wordEl.innerText = '无单词';
+    }
+
+    // 绑定事件
+    nextBtn.addEventListener('click', () => nextWord());
+    revealBtn.addEventListener('click', () => revealMeaning());
+    speakBtn.addEventListener('click', () => speakCurrent());
+    document.getElementById('flashcard').addEventListener('click', (e) => {
+        if (e.target.tagName === 'BUTTON') return;
+        revealMeaning();
+    });
+
+    // 可选：预加载voices（仅调试，不影响功能）
+    window.speechSynthesis.onvoiceschanged = () => {
+        console.log('Voices loaded');
+    };
+
+    updateRemaining();
+})();
+</script>
+</body>
+</html>
